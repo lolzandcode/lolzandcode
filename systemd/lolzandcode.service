@@ -1,0 +1,86 @@
+[Unit]
+Description=LolzAndCode web page
+After=network.target
+
+# Защита от петли перезапусков (если сервис падает больше чем 5 раз за 60 секунд, systemd перестаёт его перезапускать)
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/lolzandcode
+ExecStart=/usr/bin/python3 /opt/lolzandcode/app.py
+
+Environment=HOST=127.0.0.1
+Environment=PORT=8080
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+
+DynamicUser=yes
+UMask=0077
+
+MemoryMax=256M
+TasksMax=64
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+# Файловая система только для чтения
+ProtectSystem=strict
+# Запретить службе доступ в /home, /root, /run/user
+ProtectHome=yes
+# Создать новое пространство имён для /tmp и /var/tmp
+PrivateTmp=yes
+# В /dev доступны только псевдоустройства (zero, random, null и т.п.)
+PrivateDevices=yes
+
+# Ограничение набора пользователей
+PrivateUsers=yes
+# Создать отдельное пространство имён IPC
+PrivateIPC=yes
+# В /proc скрыть процессы, принадлежащие другим пользователям
+ProtectProc=invisible
+# Ограничение доступа к информации в /proc
+ProcSubset=pid
+# Запретить создавать новые пространства имён (namespaces)
+RestrictNamespaces=yes
+# Запретить доступ к чужим связкам ключей
+KeyringMode=private
+
+# Запретить менять параметры ядра
+ProtectKernelTunables=yes
+# Запретить загружать модули ядра
+ProtectKernelModules=yes
+# Запретить доступ к кольцевому буферу журнала ядра
+ProtectKernelLogs=yes
+# Запретить запись в структуру каталогов cgroups (/sys/fs/cgroup)
+ProtectControlGroups=yes
+# Запретить изменять системные часы
+ProtectClock=yes
+# Запретить изменять имя хоста
+ProtectHostname=yes
+# Запретить realtime-планирование
+RestrictRealtime=yes
+
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+# Запретить создавать или изменять сегменты памяти таким образом, чтобы они стали доступны одновременно для записи и исполнения
+MemoryDenyWriteExecute=yes
+# Разрешить только системные вызовы родной архитектуры
+SystemCallArchitectures=native
+# Разрешить системные вызовы, свойственные большинству служб
+SystemCallFilter=@system-service
+# Запретить системные вызовы требующие привелегий и системные вызовы меняющие лимиты и приоритеты
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
